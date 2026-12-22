@@ -1,0 +1,65 @@
+name: CI - Retrain Model
+
+on:
+  push:
+    branches: [main]
+    paths: ["MLProject/**", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+
+      - name: Install dependencies
+        run: pip install mlflow==2.19.0 pandas==2.2.3 scikit-learn==1.5.2
+
+      - name: Run MLflow Project
+        run: mlflow run MLProject --env-manager=local --experiment-name bank-marketing-ci
+
+      - name: Get latest run id
+        run: |
+          RUN_ID=$(python - <<'PY'
+          import mlflow
+          mlflow.set_tracking_uri("file:./mlruns")
+          exp = mlflow.get_experiment_by_name("bank-marketing-ci")
+          runs = mlflow.search_runs([exp.experiment_id], order_by=["start_time DESC"], max_results=1)
+          print(runs.iloc[0]["run_id"])
+          PY
+          )
+          echo "RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+
+      - name: Save artifacts to repository
+        run: |
+          rm -rf artifacts && mkdir -p artifacts
+          cp -r mlruns/*/"$RUN_ID" artifacts/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add artifacts
+          git diff --cached --quiet || git commit -m "ci: add model artifacts for run $RUN_ID"
+          git push
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-run-${{ env.RUN_ID }}
+          path: mlruns
+
+      - name: Build Docker image
+        run: mlflow models build-docker -m "runs:/$RUN_ID/model" -n "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model"
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push Docker image
+        run: docker push "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model"
