@@ -15,17 +15,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up Python 3.12.7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12.7"
+
+      - name: Check Env
+        run: |
+          python --version
+          pip --version
+          docker --version
+          test -f MLProject/MLProject && test -f MLProject/conda.yaml
 
       - name: Install dependencies
         run: pip install mlflow==2.19.0 pandas==2.2.3 scikit-learn==1.5.2
 
-      - name: Run MLflow Project
+      - name: Run mlflow project
         run: mlflow run MLProject --env-manager=local --experiment-name bank-marketing-ci
 
-      - name: Get latest run id
+      - name: Get latest MLflow run_id
         run: |
           RUN_ID=$(python - <<'PY'
           import mlflow
@@ -37,7 +45,7 @@ jobs:
           )
           echo "RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
 
-      - name: Save artifacts to repository
+      - name: Upload to GitHub
         run: |
           rm -rf artifacts && mkdir -p artifacts
           cp -r mlruns/*/"$RUN_ID" artifacts/
@@ -52,14 +60,19 @@ jobs:
           name: mlflow-run-${{ env.RUN_ID }}
           path: mlruns
 
-      - name: Build Docker image
+      - name: Build Docker Model
         run: mlflow models build-docker --env-manager local -m "runs:/$RUN_ID/model" -n "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model"
 
-      - name: Login to Docker Hub
+      - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Push Docker image
-        run: docker push "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model"
+      - name: Tag Docker Image
+        run: docker tag "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model:latest" "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model:${GITHUB_SHA::7}"
+
+      - name: Push Docker Image
+        run: |
+          docker push "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model:latest"
+          docker push "${{ secrets.DOCKERHUB_USERNAME }}/bank-marketing-model:${GITHUB_SHA::7}"
