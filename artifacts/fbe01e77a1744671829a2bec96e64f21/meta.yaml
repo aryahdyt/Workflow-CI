@@ -1,0 +1,15 @@
+artifact_uri: file:///home/runner/work/Workflow-CI/Workflow-CI/mlruns/855587770185185055/fbe01e77a1744671829a2bec96e64f21/artifacts
+end_time: 1797908498637
+entry_point_name: ''
+experiment_id: '855587770185185055'
+lifecycle_stage: active
+run_id: fbe01e77a1744671829a2bec96e64f21
+run_name: luxuriant-moose-74
+run_uuid: fbe01e77a1744671829a2bec96e64f21
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1797908482447
+status: 3
+tags: []
+user_id: runner
