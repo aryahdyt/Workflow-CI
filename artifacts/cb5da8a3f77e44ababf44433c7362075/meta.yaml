@@ -1,0 +1,15 @@
+artifact_uri: file:///home/runner/work/Workflow-CI/Workflow-CI/mlruns/402379362628008862/cb5da8a3f77e44ababf44433c7362075/artifacts
+end_time: 1797918785640
+entry_point_name: ''
+experiment_id: '402379362628008862'
+lifecycle_stage: active
+run_id: cb5da8a3f77e44ababf44433c7362075
+run_name: delicate-rook-895
+run_uuid: cb5da8a3f77e44ababf44433c7362075
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1797918772582
+status: 3
+tags: []
+user_id: runner

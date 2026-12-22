@@ -15,8 +15,8 @@ flavors:
     sklearn_version: 1.5.2
 mlflow_version: 2.19.0
 model_size_bytes: 40774786
-model_uuid: 97ba7264f1c14c24a78c4a8f93fa23f2
-run_id: 3e5d5f65de6b41c4b4198d9216d03129
+model_uuid: dfddaf3a8fd547508bea3b99dd789e57
+run_id: cb5da8a3f77e44ababf44433c7362075
 saved_input_example_info:
   artifact_path: input_example.json
   pandas_orient: split
@@ -61,4 +61,4 @@ signature:
     "required": true}, {"type": "long", "name": "poutcome_unknown", "required": true}]'
   outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
   params: null
-utc_time_created: '2026-12-22 03:04:05.218716'
+utc_time_created: '2026-12-22 05:53:02.069388'
